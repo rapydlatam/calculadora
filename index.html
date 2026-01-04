@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Préstamos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #5600ef 0%, #FF007A 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0A0A0F;
+            border-radius: 24px;
+            box-shadow: 0 24px 80px rgba(255, 0, 122, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5600ef 0%, #FF007A 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+            background: #0A0A0F;
+        }
+
+        .panel {
+            background: #1A1A24;
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255, 0, 122, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: rgba(255, 0, 122, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .panel h2 {
+            background: linear-gradient(135deg, #FF007A 0%, #5600ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+            font-size: 1.6em;
+            font-weight: 700;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(255, 0, 122, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #E0E0E8;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #2A2A38;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #0A0A0F;
+            color: #FFFFFF;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #FF007A;
+            box-shadow: 0 0 0 4px rgba(255, 0, 122, 0.15);
+            background: #1A1A24;
+        }
+
+        input::placeholder {
+            color: #666;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FF007A 0%, #5600ef 100%);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 24px rgba(255, 0, 122, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(255, 0, 122, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00D9A5 0%, #00B386 100%);
+            box-shadow: 0 8px 24px rgba(0, 217, 165, 0.3);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 12px 32px rgba(0, 217, 165, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #FF4757 0%, #FF3838 100%);
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #1A1A24 0%, #2A2A38 100%);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            border-left: 4px solid #FF007A;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 8px 24px rgba(255, 0, 122, 0.4);
+        }
+
+        .result-card.highlight {
+            border-left: 4px solid #00D9A5;
+            background: linear-gradient(135deg, #1A2A24 0%, #2A3A38 100%);
+        }
+
+        .result-card.highlight:hover {
+            box-shadow: 0 8px 24px rgba(0, 217, 165, 0.4);
+        }
+
+        .result-card h3 {
+            color: #A0A0B0;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .result-card p {
+            color: #FFFFFF;
+            font-size: 1.6em;
+            font-weight: 700;
+        }
+
+        .result-card small {
+            color: #00D9A5;
+            font-size: 0.7em;
+            display: block;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .table-container {
+            grid-column: 1 / -1;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1A1A24;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #5600ef 0%, #FF007A 100%);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #2A2A38;
+            color: #E0E0E8;
+        }
+
+        tr:hover {
+            background: #2A2A38;
+        }
+
+        .abono-section {
+            background: linear-gradient(135deg, #2A1A38 0%, #1A1A2A 100%);
+            padding: 24px;
+            border-radius: 16px;
+            margin-top: 20px;
+            border: 2px solid rgba(255, 0, 122, 0.2);
+        }
+
+        .abono-section h3 {
+            color: #FF007A;
+            margin-bottom: 18px;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .abono-item {
+            background: #1A1A24;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: 80px 1fr 140px 80px;
+            gap: 12px;
+            align-items: center;
+            border: 1px solid #2A2A38;
+            transition: all 0.3s;
+        }
+
+        .abono-item:hover {
+            border-color: #FF007A;
+            transform: translateX(4px);
+        }
+
+        .abono-item input,
+        .abono-item select {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .abono-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 18px;
+        }
+
+        .abono-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .abono-list::-webkit-scrollbar-track {
+            background: #1A1A24;
+            border-radius: 4px;
+        }
+
+        .abono-list::-webkit-scrollbar-thumb {
+            background: #FF007A;
+            border-radius: 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-plazo {
+            background: rgba(255, 0, 122, 0.2);
+            color: #FF007A;
+            border: 1px solid rgba(255, 0, 122, 0.4);
+        }
+
+        .badge-cuota {
+            background: rgba(0, 217, 165, 0.2);
+            color: #00D9A5;
+            border: 1px solid rgba(0, 217, 165, 0.4);
+        }
+
+        .tasa-toggle {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: #0A0A0F;
+            padding: 6px;
+            border-radius: 12px;
+        }
+
+        .tasa-toggle button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #A0A0B0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tasa-toggle button.active {
+            background: linear-gradient(135deg, #FF007A 0%, #5600ef 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 0, 122, 0.3);
+        }
+
+        @media (max-width: 968px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .results {
+                grid-template-columns: 1fr;
+            }
+
+            .abono-item {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Calculadora de Préstamos</h1>
+            <p>Sistema de Amortización con Múltiples Abonos a Capital</p>
+        </div>
+
+        <div class="content">
+            <div class="panel">
+                <h2>📊 Parámetros del Préstamo</h2>
+                <div class="form-group">
+                    <label>Monto del Préstamo ($)</label>
+                    <input type="number" id="monto" value="312000000" step="1000">
+                </div>
+
+                <div class="tasa-toggle">
+                    <button id="btnTasaAnual" class="active" onclick="cambiarTipoTasa('anual')">Tasa Anual (EA)</button>
+                    <button id="btnTasaMensual" onclick="cambiarTipoTasa('mensual')">Tasa Mensual (MV)</button>
+                </div>
+
+                <div class="form-group" id="grupoTasaAnual">
+                    <label>Tasa Anual (EA %)</label>
+                    <input type="number" id="tasaAnual" value="16.7" step="0.1" oninput="calcularTasaMensualDesdeAnual()">
+                </div>
+
+                <div class="form-group" id="grupoTasaMensual" style="display: none;">
+                    <label>Tasa Mensual (MV %)</label>
+                    <input type="number" id="tasaMensual" value="" step="0.01" oninput="calcularTasaAnualDesdeMensual()">
+                </div>
+
+                <div class="form-group">
+                    <label>Tiempo en Meses</label>
+                    <input type="number" id="meses" value="108" step="1">
+                </div>
+                <div class="form-group">
+                    <label>Seguro Mensual ($)</label>
+                    <input type="number" id="seguro" value="50000" step="1000">
+                </div>
+
+                <div class="abono-section">
+                    <h3>💵 Abonos a Capital</h3>
+                    <div class="abono-list" id="abonosList"></div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; margin-bottom: 12px;">
+                        <input type="number" id="nuevoMes" placeholder="Mes" min="1">
+                        <input type="number" id="nuevoMonto" placeholder="Monto ($)" step="1000">
+                        <select id="nuevoModo">
+                            <option value="plazo">Bajar Plazo</option>
+                            <option value="cuota">Bajar Cuota</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success btn-small" onclick="agregarAbono()">➕ Agregar Abono</button>
+                </div>
+
+                <button class="btn" onclick="calcular()" style="margin-top: 24px;">Calcular Préstamo</button>
+            </div>
+
+            <div class="panel">
+                <h2>📈 Resumen del Préstamo</h2>
+                <div class="results">
+                    <div class="result-card">
+                        <h3>Tasa Anual (EA)</h3>
+                        <p id="resumenTasaAnual">-</p>
+                    </div>
+                    <div class="result-card">
+                        <h3>Tasa Mensual (MV)</h3>
+                        <p id="resumenTasaMensual">-</p>
+                    </div>
+                    <div class="result-card">
+                        <h3>Cuota Mensual Inicial</h3>
+                        <p id="cuotaMensual">-</p>
+                    </div>
+                    <div class="result-card">
+                        <h3>Plazo Original</h3>
+                        <p id="plazoOriginal">-</p>
+                    </div>
+                    <div class="result-card highlight">
+                        <h3>Plazo Real (con abonos)</h3>
+                        <p id="plazoReal">-</p>
+                        <small id="ahorroTiempo"></small>
+                    </div>
+                    <div class="result-card">
+                        <h3>Total Capital</h3>
+                        <p id="totalCapital">-</p>
+                    </div>
+                    <div class="result-card highlight">
+                        <h3>Total Intereses</h3>
+                        <p id="totalIntereses">-</p>
+                        <small id="ahorroIntereses"></small>
+                    </div>
+                    <div class="result-card">
+                        <h3>Total Seguros</h3>
+                        <p id="totalSeguros">-</p>
+                    </div>
+                    <div class="result-card highlight">
+                        <h3>Total a Pagar</h3>
+                        <p id="totalPagar">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="panel">
+                    <h2>📋 Tabla de Amortización</h2>
+                    <div style="overflow-x: auto;">
+                        <table id="tablaAmortizacion">
+                            <thead>
+                                <tr>
+                                    <th>Período</th>
+                                    <th>Cuota</th>
+                                    <th>Capital</th>
+                                    <th>Interés</th>
+                                    <th>Saldo</th>
+                                    <th>Seguro</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let abonos = [];
+        let tipoTasaActual = 'anual';
+
+        function cambiarTipoTasa(tipo) {
+            tipoTasaActual = tipo;
+
+            if (tipo === 'anual') {
+                document.getElementById('btnTasaAnual').classList.add('active');
+                document.getElementById('btnTasaMensual').classList.remove('active');
+                document.getElementById('grupoTasaAnual').style.display = 'block';
+                document.getElementById('grupoTasaMensual').style.display = 'none';
+                calcularTasaMensualDesdeAnual();
+            } else {
+                document.getElementById('btnTasaMensual').classList.add('active');
+                document.getElementById('btnTasaAnual').classList.remove('active');
+                document.getElementById('grupoTasaMensual').style.display = 'block';
+                document.getElementById('grupoTasaAnual').style.display = 'none';
+                calcularTasaAnualDesdeMensual();
+            }
+        }
+
+        function calcularTasaMensualDesdeAnual() {
+            const tasaAnual = parseFloat(document.getElementById('tasaAnual').value);
+            if (tasaAnual) {
+                const tasaMensual = (Math.pow(1 + (tasaAnual / 100), 1/12) - 1) * 100;
+                document.getElementById('tasaMensual').value = tasaMensual.toFixed(8);
+            }
+        }
+
+        function calcularTasaAnualDesdeMensual() {
+            const tasaMensual = parseFloat(document.getElementById('tasaMensual').value);
+            if (tasaMensual) {
+                const tasaAnual = (Math.pow(1 + (tasaMensual / 100), 12) - 1) * 100;
+                document.getElementById('tasaAnual').value = tasaAnual.toFixed(4);
+            }
+        }
+
+        function agregarAbono() {
+            const mes = parseInt(document.getElementById('nuevoMes').value);
+            const monto = parseFloat(document.getElementById('nuevoMonto').value);
+            const modo = document.getElementById('nuevoModo').value;
+
+            if (!mes || !monto || monto <= 0) {
+                alert('Por favor ingresa un mes y monto válidos');
+                return;
+            }
+
+            abonos.push({ mes, monto, modo });
+            abonos.sort((a, b) => a.mes - b.mes);
+
+            document.getElementById('nuevoMes').value = '';
+            document.getElementById('nuevoMonto').value = '';
+
+            actualizarListaAbonos();
+        }
+
+        function eliminarAbono(index) {
+            abonos.splice(index, 1);
+            actualizarListaAbonos();
+        }
+
+        function actualizarListaAbonos() {
+            const lista = document.getElementById('abonosList');
+            if (abonos.length === 0) {
+                lista.innerHTML = '<p style="color: #A0A0B0; text-align: center;">No hay abonos programados</p>';
+                return;
+            }
+
+            lista.innerHTML = abonos.map((abono, index) => `
+                <div class="abono-item">
+                    <strong style="color: #FF007A;">Mes ${abono.mes}</strong>
+                    <span style="color: #E0E0E8;">$ ${abono.monto.toLocaleString('es-CO')}</span>
+                    <span class="badge badge-${abono.modo}">${abono.modo === 'plazo' ? '⏱️ Bajar Plazo' : '💰 Bajar Cuota'}</span>
+                    <button class="btn btn-danger btn-small" onclick="eliminarAbono(${index})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function calcular() {
+            const monto = parseFloat(document.getElementById('monto').value);
+            const mesesOriginales = parseInt(document.getElementById('meses').value);
+            const seguro = parseFloat(document.getElementById('seguro').value) || 0;
+
+            // Obtener tasa mensual según el modo activo
+            let tasaMensual, tasaAnual;
+            if (tipoTasaActual === 'anual') {
+                tasaAnual = parseFloat(document.getElementById('tasaAnual').value);
+                tasaMensual = (Math.pow(1 + (tasaAnual / 100), 1/12) - 1) * 100;
+            } else {
+                tasaMensual = parseFloat(document.getElementById('tasaMensual').value);
+                tasaAnual = (Math.pow(1 + (tasaMensual / 100), 12) - 1) * 100;
+            }
+
+            const tasaMensualDecimal = tasaMensual / 100;
+
+            // Calcular cuota mensual inicial
+            const cuotaInicial = monto * (tasaMensualDecimal * Math.pow(1 + tasaMensualDecimal, mesesOriginales)) / 
+                         (Math.pow(1 + tasaMensualDecimal, mesesOriginales) - 1);
+
+            // Mostrar info inicial
+            document.getElementById('resumenTasaAnual').textContent = tasaAnual.toFixed(4) + ' %';
+            document.getElementById('resumenTasaMensual').textContent = tasaMensual.toFixed(8) + ' %';
+            document.getElementById('cuotaMensual').textContent = '$ ' + cuotaInicial.toLocaleString('es-CO', {maximumFractionDigits: 0});
+            document.getElementById('plazoOriginal').textContent = mesesOriginales + ' meses (' + (mesesOriginales/12).toFixed(1) + ' años)';
+
+            // Calcular escenario SIN abonos (para comparar)
+            let saldoSinAbonos = monto;
+            let interesesSinAbonos = 0;
+            for (let i = 1; i <= mesesOriginales; i++) {
+                const interes = saldoSinAbonos * tasaMensualDecimal;
+                const capital = cuotaInicial - interes;
+                saldoSinAbonos -= capital;
+                interesesSinAbonos += interes;
+            }
+
+            // Generar tabla de amortización CON abonos
+            let saldo = monto;
+            let cuota = cuotaInicial;
+            let totalCapitalPagado = 0;
+            let totalInteresesPagado = 0;
+            let totalSegurosPagado = 0;
+            let totalPagado = 0;
+            let plazoReal = 0;
+
+            const tbody = document.getElementById('tablaBody');
+            tbody.innerHTML = '';
+
+            // Fila inicial
+            const filaInicial = tbody.insertRow();
+            filaInicial.innerHTML = `
+                <td style="font-weight: bold; color: #FF007A;">Inicial</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td style="font-weight: bold; color: #00D9A5;">$ ${saldo.toLocaleString('es-CO', {maximumFractionDigits: 2})}</td>
+                <td>-</td>
+                <td>-</td>
+            `;
+
+            let mes = 1;
+            while (saldo > 0.01 && mes <= mesesOriginales * 2) {
+                const interes = saldo * tasaMensualDecimal;
+                let capital = cuota - interes;
+
+                // Buscar si hay abono este mes
+                const abono = abonos.find(a => a.mes === mes);
+                let abonoAplicado = 0;
+                let modoAbono = '';
+
+                if (abono) {
+                    abonoAplicado = abono.monto;
+                    modoAbono = abono.modo;
+
+                    if (modoAbono === 'plazo') {
+                        capital += abonoAplicado;
+                    } else if (modoAbono === 'cuota') {
+                        capital += abonoAplicado;
+                        const nuevoSaldo = saldo - capital;
+                        const mesesRestantes = mesesOriginales - mes;
+
+                        if (mesesRestantes > 0 && nuevoSaldo > 0) {
+                            cuota = nuevoSaldo * (tasaMensualDecimal * Math.pow(1 + tasaMensualDecimal, mesesRestantes)) / 
+                                   (Math.pow(1 + tasaMensualDecimal, mesesRestantes) - 1);
+                        }
+                    }
+                }
+
+                if (capital > saldo) {
+                    capital = saldo;
+                }
+
+                saldo -= capital;
+                plazoReal = mes;
+
+                const cuotaReal = capital + interes;
+                const totalConSeguro = cuotaReal + seguro;
+
+                totalCapitalPagado += capital;
+                totalInteresesPagado += interes;
+                totalSegurosPagado += seguro;
+                totalPagado += totalConSeguro;
+
+                const fila = tbody.insertRow();
+                fila.innerHTML = `
+                    <td style="color: #FF007A; font-weight: 600;">${mes}</td>
+                    <td>$ ${cuotaReal.toLocaleString('es-CO', {maximumFractionDigits: 2})}</td>
+                    <td style="${abonoAplicado > 0 ? 'background: rgba(0, 217, 165, 0.2); font-weight: bold; color: #00D9A5;' : ''}">
+                        $ ${capital.toLocaleString('es-CO', {maximumFractionDigits: 2})}
+                        ${abonoAplicado > 0 ? '<br><small style="color: #00D9A5;">+ Abono: $' + abonoAplicado.toLocaleString('es-CO') + ' (' + (modoAbono === 'plazo' ? '⏱️ Plazo' : '💰 Cuota') + ')</small>' : ''}
+                    </td>
+                    <td>$ ${interes.toLocaleString('es-CO', {maximumFractionDigits: 2})}</td>
+                    <td style="color: #00D9A5; font-weight: 600;">$ ${saldo.toLocaleString('es-CO', {maximumFractionDigits: 2})}</td>
+                    <td>$ ${seguro.toLocaleString('es-CO', {maximumFractionDigits: 0})}</td>
+                    <td style="font-weight: bold;">$ ${totalConSeguro.toLocaleString('es-CO', {maximumFractionDigits: 2})}</td>
+                `;
+
+                mes++;
+            }
+
+            // Actualizar totales y ahorros
+            document.getElementById('plazoReal').textContent = plazoReal + ' meses (' + (plazoReal/12).toFixed(1) + ' años)';
+            document.getElementById('totalCapital').textContent = '$ ' + totalCapitalPagado.toLocaleString('es-CO', {maximumFractionDigits: 2});
+            document.getElementById('totalIntereses').textContent = '$ ' + totalInteresesPagado.toLocaleString('es-CO', {maximumFractionDigits: 2});
+            document.getElementById('totalSeguros').textContent = '$ ' + totalSegurosPagado.toLocaleString('es-CO', {maximumFractionDigits: 2});
+            document.getElementById('totalPagar').textContent = '$ ' + totalPagado.toLocaleString('es-CO', {maximumFractionDigits: 2});
+
+            // Calcular ahorros
+            const ahorroMeses = mesesOriginales - plazoReal;
+            const ahorroIntereses = interesesSinAbonos - totalInteresesPagado;
+
+            document.getElementById('ahorroTiempo').textContent = ahorroMeses > 0 ? 
+                `✅ Ahorraste ${ahorroMeses} meses (${(ahorroMeses/12).toFixed(1)} años)` : '';
+            document.getElementById('ahorroIntereses').textContent = ahorroIntereses > 0 ? 
+                `✅ Ahorraste $ ${ahorroIntereses.toLocaleString('es-CO', {maximumFractionDigits: 0})}` : '';
+        }
+
+        // Calcular automáticamente al cargar
+        window.onload = function() {
+            actualizarListaAbonos();
+            calcularTasaMensualDesdeAnual();
+            calcular();
+        };
+    </script>
+</body>
+</html>
